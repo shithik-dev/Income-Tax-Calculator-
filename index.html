@@ -1,419 +1,781 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Income Tax Calculator 2026-27</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Income Tax Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --top-bar-bg: #2962c8;
+      --page-bg: #f6f8fc;
+      --card-bg: #ffffff;
+      --navy-primary: #243484;
+      --navy-hover: #1a2666;
+      --blue-accent: #2d68d8;
+      --blue-light-bg: #eef4ff;
+      --blue-border: #d5e2fa;
+      --text-dark: #1e293b;
+      --text-muted: #5b677d;
+      --border-gray: #cbd5e1;
+      --error-red: #b91c1c;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
 
-<style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    color: #1e293b;
-}
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--page-bg);
+      color: var(--text-dark);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
 
-.container {
-    width: 100%;
-    max-width: 500px;
-    background: white;
-    border-radius: 15px;
-    overflow: hidden;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
-}
+    /* Top Notification Banner */
+    .top-banner {
+      background-color: var(--top-bar-bg);
+      color: #ffffff;
+      padding: 10px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.925rem;
+      font-weight: 500;
+    }
 
-.header {
-    background: linear-gradient(135deg, #142b52, #2563a6);
-    color: white;
-    padding: 30px;
-    text-align: center;
-}
+    .act-switcher {
+      background-color: #ffffff;
+      border-radius: 6px;
+      padding: 4px;
+      display: inline-flex;
+      gap: 4px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
 
-.header h1 {
-    font-size: 25px;
-    margin-bottom: 10px;
-}
+    .act-btn {
+      border: none;
+      background: transparent;
+      color: #1e293b;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
 
-.header p {
-    font-size: 13px;
-    color: #dbeafe;
-}
+    .act-btn.active {
+      background-color: #e6eefc;
+      color: var(--navy-primary);
+    }
 
-.content {
-    padding: 30px;
-}
+    .act-btn:hover:not(.active) {
+      background-color: #f1f5f9;
+    }
 
-.form-group {
-    margin-bottom: 22px;
-}
+    /* Main Layout */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 40px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 32px;
+      align-items: start;
+    }
 
-label {
-    display: block;
-    font-size: 14px;
-    font-weight: bold;
-    margin-bottom: 9px;
-}
+    /* Left Column Header */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
 
-input, select {
-    width: 100%;
-    padding: 14px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 15px;
-    outline: none;
-    background: white;
-}
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--navy-primary);
+      letter-spacing: -0.02em;
+    }
 
-input:focus, select:focus {
-    border-color: #2563eb;
-}
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
 
-.calculate-btn {
-    width: 100%;
-    padding: 15px;
-    border: none;
-    background: #2563eb;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    border-radius: 8px;
-    cursor: pointer;
-}
+    .mandatory-note {
+      font-size: 0.825rem;
+      font-style: italic;
+      color: var(--text-dark);
+    }
 
-.calculate-btn:hover {
-    background: #1d4ed8;
-}
+    .mandatory-note span {
+      color: var(--error-red);
+      font-weight: 600;
+    }
 
-.reset-btn {
-    width: 100%;
-    padding: 13px;
-    margin-top: 10px;
-    border: none;
-    background: #e2e8f0;
-    color: #334155;
-    font-weight: bold;
-    border-radius: 8px;
-    cursor: pointer;
-}
+    .disclaimer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #ffffff;
+      color: var(--navy-primary);
+      border: 1px solid #93a3c7;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
 
-.results {
-    display: none;
-    margin-top: 25px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    padding: 20px;
-    border-radius: 10px;
-}
+    .disclaimer-btn:hover {
+      background-color: var(--blue-light-bg);
+      border-color: var(--navy-primary);
+    }
 
-.results h2 {
-    font-size: 18px;
-    margin-bottom: 18px;
-    color: #17345c;
-}
+    .subtitle-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--blue-accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
 
-.result-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 13px 0;
-    border-bottom: 1px solid #e2e8f0;
-    font-size: 14px;
-}
+    /* Form Card */
+    .calculator-card {
+      background-color: var(--card-bg);
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+    }
 
-.result-row span:last-child {
-    font-weight: bold;
-    text-align: right;
-}
+    .form-row {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      align-items: start;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
 
-.total {
-    border: none;
-    margin-top: 10px;
-    padding: 16px;
-    background: #dcfce7;
-    border-radius: 8px;
-    color: #166534;
-    font-size: 16px;
-    font-weight: bold;
-}
+    .form-label {
+      font-size: 0.925rem;
+      font-weight: 500;
+      color: var(--text-dark);
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-.error {
-    color: #dc2626;
-    font-size: 13px;
-    margin-top: 10px;
-}
+    .required-star {
+      color: var(--error-red);
+    }
 
-.footer {
-    text-align: center;
-    padding: 15px;
-    color: #64748b;
-    font-size: 12px;
-    border-top: 1px solid #e2e8f0;
-}
+    .tooltip-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
 
-</style>
+    .tooltip-text {
+      visibility: hidden;
+      opacity: 0;
+      width: 240px;
+      background-color: #1e293b;
+      color: #fff;
+      text-align: left;
+      border-radius: 6px;
+      padding: 8px 12px;
+      position: absolute;
+      z-index: 10;
+      bottom: 135%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.78rem;
+      font-weight: 400;
+      line-height: 1.4;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: opacity 0.2s;
+    }
+
+    .tooltip-wrapper:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .input-group {
+      max-width: 420px;
+      width: 100%;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 0.925rem;
+      color: var(--text-dark);
+      background-color: #ffffff;
+      border: 1px solid var(--border-gray);
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select.form-control {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23243484' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 40px;
+      cursor: pointer;
+    }
+
+    .form-control:focus {
+      border-color: var(--blue-accent);
+      box-shadow: 0 0 0 3px rgba(45, 104, 216, 0.15);
+    }
+
+    .form-control.is-invalid {
+      border-color: var(--error-red);
+    }
+
+    .form-control.is-invalid:focus {
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+    }
+
+    .error-message {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      color: var(--error-red);
+      font-size: 0.825rem;
+      font-weight: 500;
+      margin-top: 8px;
+    }
+
+    .error-message.visible {
+      display: flex;
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid #e2e8f0;
+      margin: 28px 0 24px;
+    }
+
+    .button-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .btn-primary {
+      background-color: var(--navy-primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 11px 24px;
+      font-family: inherit;
+      font-size: 0.925rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--navy-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-reset {
+      background: none;
+      border: none;
+      color: var(--navy-primary);
+      font-family: inherit;
+      font-size: 0.925rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 6px;
+      transition: background-color 0.2s;
+    }
+
+    .btn-reset:hover {
+      background-color: var(--blue-light-bg);
+    }
+
+    /* Right Column: Results Panel */
+    .results-panel {
+      background-color: var(--card-bg);
+      border-radius: 8px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid #edf2f7;
+    }
+
+    .results-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--navy-primary);
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 22px;
+    }
+
+    .result-box {
+      background-color: #f8fbff;
+      border: 1px solid var(--blue-border);
+      border-radius: 6px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .result-box:last-child {
+      margin-bottom: 0;
+      background-color: #f0f6ff;
+      border-color: #bfd5fb;
+    }
+
+    .result-box:hover {
+      border-color: #93b7f7;
+    }
+
+    .result-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--navy-primary);
+      margin-bottom: 10px;
+    }
+
+    .result-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      border-radius: 10px;
+      max-width: 500px;
+      width: 100%;
+      padding: 24px 28px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      color: var(--navy-primary);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .modal-body {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 960px) {
+      .container {
+        grid-template-columns: 1fr;
+        padding: 24px 20px;
+      }
+      .top-banner {
+        padding: 12px 20px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .form-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .form-label {
+        padding-top: 0;
+      }
+      .calculator-card {
+        padding: 20px;
+      }
+    }
+  </style>
 </head>
-
 <body>
 
-<div class="container">
-
-    <div class="header">
-        <h1>Income Tax Calculator</h1>
-        <p>Income-tax Act, 2025 | Tax Year 2026–27</p>
+  <!-- Top Banner -->
+  <header class="top-banner">
+    <div id="bannerText">You are currently viewing the Income-tax Act, 2025 Version</div>
+    <div class="act-switcher" role="group" aria-label="Tax Act Version">
+      <button type="button" class="act-btn active" data-act="2025">Income-Tax Act, 2025</button>
+      <button type="button" class="act-btn" data-act="1961">Income-Tax Act, 1961</button>
     </div>
+  </header>
 
-    <div class="content">
-
-        <div class="form-group">
-            <label>Select Tax Regime</label>
-
-            <select id="regime">
-                <option value="new">New Tax Regime</option>
-                <option value="old">Old Tax Regime</option>
-            </select>
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Left Section -->
+    <section>
+      <div class="page-header">
+        <h1 class="page-title">Income Tax Calculator</h1>
+        <div class="header-actions">
+          <span class="mandatory-note"><span>*</span>Indicates mandatory fields</span>
+          <button type="button" class="disclaimer-btn" id="openDisclaimer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            Disclaimer
+          </button>
         </div>
+      </div>
 
-        <div class="form-group">
-            <label>Total Annual Taxable Income (₹)</label>
+      <div class="subtitle-info">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span id="actSubtitle">As per Income-tax Act, 2025 (Amended by Finance Act, 2026)</span>
+      </div>
 
-            <input
+      <div class="calculator-card">
+        <form id="taxForm" novalidate>
+          <!-- Tax Year -->
+          <div class="form-row">
+            <label for="taxYear" class="form-label">
+              Tax year <span class="required-star">*</span>
+            </label>
+            <div class="input-group">
+              <select id="taxYear" class="form-control">
+                <option value="">Select</option>
+                <option value="2026-27">2026-27</option>
+                <option value="2025-26">2025-26</option>
+              </select>
+              <div class="error-message" id="taxYearError">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#b91c1c">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"></line>
+                  <circle cx="12" cy="16" r="1.2" fill="#fff"></circle>
+                </svg>
+                <span>Please select tax year</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tax Payer -->
+          <div class="form-row">
+            <label for="taxPayer" class="form-label">
+              Tax payer <span class="required-star">*</span>
+            </label>
+            <div class="input-group">
+              <select id="taxPayer" class="form-control">
+                <option value="">Select</option>
+                <option value="individual">Individual</option>
+                <option value="huf">HUF (Hindu Undivided Family)</option>
+                <option value="domestic_company">Domestic Company</option>
+                <option value="firm">Firm / LLP</option>
+              </select>
+              <div class="error-message" id="taxPayerError">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#b91c1c">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"></line>
+                  <circle cx="12" cy="16" r="1.2" fill="#fff"></circle>
+                </svg>
+                <span>Please select tax payer category</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Net Taxable Income -->
+          <div class="form-row">
+            <label for="netIncome" class="form-label">
+              Net taxable income <span class="required-star">*</span>
+              <span class="tooltip-wrapper" tabindex="0" aria-label="Info about Net taxable income">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                <span class="tooltip-text">Enter your total income after subtracting all eligible deductions and exemptions (in ₹).</span>
+              </span>
+            </label>
+            <div class="input-group">
+              <input
                 type="number"
-                id="income"
-                placeholder="Enter your taxable income"
+                id="netIncome"
+                class="form-control"
+                placeholder="Enter amount"
                 min="0"
-                step="1"
-            >
-        </div>
-
-        <button class="calculate-btn" onclick="calculateTax()">
-            Calculate Tax
-        </button>
-
-        <button class="reset-btn" onclick="resetCalculator()">
-            Reset
-        </button>
-
-        <div class="error" id="error"></div>
-
-        <div class="results" id="results">
-
-            <h2>Tax Calculation Result</h2>
-
-            <div class="result-row">
-                <span>Selected Regime</span>
-                <span id="resultRegime"></span>
+                step="any"
+              />
+              <div class="error-message" id="netIncomeError">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#b91c1c">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"></line>
+                  <circle cx="12" cy="16" r="1.2" fill="#fff"></circle>
+                </svg>
+                <span>Please enter valid net taxable income</span>
+              </div>
             </div>
+          </div>
 
-            <div class="result-row">
-                <span>Taxable Income</span>
-                <span id="resultIncome"></span>
-            </div>
+          <hr class="divider" />
 
-            <div class="result-row">
-                <span>Income Tax</span>
-                <span id="incomeTax"></span>
-            </div>
+          <!-- Buttons -->
+          <div class="button-group">
+            <button type="submit" class="btn-primary">Calculate</button>
+            <button type="button" class="btn-reset" id="resetBtn">Reset</button>
+          </div>
+        </form>
+      </div>
+    </section>
 
-            <div class="result-row">
-                <span>Section 87A Rebate</span>
-                <span id="rebate"></span>
-            </div>
+    <!-- Right Section: Results -->
+    <aside class="results-panel" aria-live="polite">
+      <h2 class="results-title">Results</h2>
 
-            <div class="result-row">
-                <span>Tax After Rebate</span>
-                <span id="afterRebate"></span>
-            </div>
+      <div class="result-box">
+        <div class="result-label">Income tax</div>
+        <div class="result-value" id="incomeTaxVal">0</div>
+      </div>
 
-            <div class="result-row">
-                <span>Health & Education Cess (4%)</span>
-                <span id="cess"></span>
-            </div>
+      <div class="result-box">
+        <div class="result-label">Surcharge</div>
+        <div class="result-value" id="surchargeVal">0</div>
+      </div>
 
-            <div class="result-row total">
-                <span>Total Tax Payable</span>
-                <span id="totalTax"></span>
-            </div>
+      <div class="result-box">
+        <div class="result-label">Health and education Cess</div>
+        <div class="result-value" id="cessVal">0</div>
+      </div>
 
-        </div>
+      <div class="result-box">
+        <div class="result-label">Total tax liability</div>
+        <div class="result-value" id="totalTaxVal">0</div>
+      </div>
+    </aside>
+  </main>
 
+  <!-- Disclaimer Modal -->
+  <div class="modal-overlay" id="disclaimerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Disclaimer</h3>
+        <button type="button" class="modal-close" id="closeDisclaimer" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        This Income Tax Calculator is intended solely for general informational and estimation purposes. Actual tax liability may vary depending on applicable rebates, marginal relief, special rate incomes, and specific statutory provisions under the selected Income-tax Act.
+      </div>
+      <button type="button" class="btn-primary" id="ackDisclaimer">Understood</button>
     </div>
+  </div>
 
-    <div class="footer">
-        India Income Tax Calculator | 2026–27
-    </div>
+  <script>
+    // Elements
+    const actButtons = document.querySelectorAll('.act-btn');
+    const bannerText = document.getElementById('bannerText');
+    const actSubtitle = document.getElementById('actSubtitle');
 
-</div>
+    const taxForm = document.getElementById('taxForm');
+    const taxYear = document.getElementById('taxYear');
+    const taxPayer = document.getElementById('taxPayer');
+    const netIncome = document.getElementById('netIncome');
+    const resetBtn = document.getElementById('resetBtn');
 
-<script>
+    const taxYearError = document.getElementById('taxYearError');
+    const taxPayerError = document.getElementById('taxPayerError');
+    const netIncomeError = document.getElementById('netIncomeError');
 
-function formatINR(amount) {
-    return "₹" + Math.round(amount).toLocaleString("en-IN");
-}
+    const incomeTaxVal = document.getElementById('incomeTaxVal');
+    const surchargeVal = document.getElementById('surchargeVal');
+    const cessVal = document.getElementById('cessVal');
+    const totalTaxVal = document.getElementById('totalTaxVal');
 
-// New Tax Regime Slabs
+    // Act Version Toggle
+    actButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        actButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
 
-function newRegimeTax(income) {
-
-    const slabs = [
-        [400000, 0],
-        [800000, 0.05],
-        [1200000, 0.10],
-        [1600000, 0.15],
-        [2000000, 0.20],
-        [2400000, 0.25],
-        [Infinity, 0.30]
-    ];
-
-    let tax = 0;
-    let previous = 0;
-
-    for (const [limit, rate] of slabs) {
-
-        const amount = Math.max(
-            0,
-            Math.min(income, limit) - previous
-        );
-
-        tax += amount * rate;
-        previous = limit;
-
-        if (income <= limit) break;
-    }
-
-    return tax;
-}
-
-// Old Tax Regime Slabs
-// Assumes individual below 60 years.
-
-function oldRegimeTax(income) {
-
-    const slabs = [
-        [250000, 0],
-        [500000, 0.05],
-        [1000000, 0.20],
-        [Infinity, 0.30]
-    ];
-
-    let tax = 0;
-    let previous = 0;
-
-    for (const [limit, rate] of slabs) {
-
-        const amount = Math.max(
-            0,
-            Math.min(income, limit) - previous
-        );
-
-        tax += amount * rate;
-        previous = limit;
-
-        if (income <= limit) break;
-    }
-
-    return tax;
-}
-
-function calculateTax() {
-
-    const incomeInput = document.getElementById("income");
-    const regime = document.getElementById("regime").value;
-    const error = document.getElementById("error");
-
-    const income = Number(incomeInput.value);
-
-    error.textContent = "";
-
-    if (
-        incomeInput.value.trim() === "" ||
-        !Number.isFinite(income) ||
-        income < 0
-    ) {
-        error.textContent = "Please enter a valid taxable income.";
-        document.getElementById("results").style.display = "none";
-        return;
-    }
-
-    let tax = 0;
-    let rebate = 0;
-
-    if (regime === "new") {
-
-        tax = newRegimeTax(income);
-
-        // Section 87A rebate and marginal relief.
-        if (income <= 1200000) {
-
-            rebate = Math.min(tax, 60000);
-
+        const selectedAct = btn.dataset.act;
+        if (selectedAct === '2025') {
+          bannerText.textContent = 'You are currently viewing the Income-tax Act, 2025 Version';
+          actSubtitle.textContent = 'As per Income-tax Act, 2025 (Amended by Finance Act, 2026)';
         } else {
-
-            rebate = Math.max(
-                0,
-                tax - (income - 1200000)
-            );
+          bannerText.textContent = 'You are currently viewing the Income-tax Act, 1961 Version';
+          actSubtitle.textContent = 'As per Income-tax Act, 1961 (Applicable Assessment Years)';
         }
+      });
+    });
 
-    } else {
-
-        tax = oldRegimeTax(income);
-
-        // Section 87A old regime rebate.
-        if (income <= 500000) {
-            rebate = Math.min(tax, 12500);
-        }
-
+    // Validation Helper
+    function setError(inputEl, errorEl, hasError) {
+      if (hasError) {
+        inputEl.classList.add('is-invalid');
+        errorEl.classList.add('visible');
+      } else {
+        inputEl.classList.remove('is-invalid');
+        errorEl.classList.remove('visible');
+      }
     }
 
-    const afterRebate = Math.max(0, tax - rebate);
-    const cess = afterRebate * 0.04;
-    const total = afterRebate + cess;
+    // Clear errors on change/input
+    taxYear.addEventListener('change', () => setError(taxYear, taxYearError, false));
+    taxPayer.addEventListener('change', () => setError(taxPayer, taxPayerError, false));
+    netIncome.addEventListener('input', () => setError(netIncome, netIncomeError, false));
 
-    document.getElementById("resultRegime").textContent =
-        regime === "new" ? "New Tax Regime" : "Old Tax Regime";
+    // Format Currency (Indian Numbering System)
+    function formatNumber(num) {
+      return Math.round(num).toLocaleString('en-IN');
+    }
 
-    document.getElementById("resultIncome").textContent =
-        formatINR(income);
+    // Sample Slab Calculation Logic
+    function calculateTax(income, payerType) {
+      let baseTax = 0;
 
-    document.getElementById("incomeTax").textContent =
-        formatINR(tax);
+      if (payerType === 'domestic_company') {
+        baseTax = income * 0.25;
+      } else if (payerType === 'firm') {
+        baseTax = income * 0.30;
+      } else {
+        // Progressive Slabs for Individual / HUF
+        if (income <= 400000) {
+          baseTax = 0;
+        } else if (income <= 800000) {
+          baseTax = (income - 400000) * 0.05;
+        } else if (income <= 1200000) {
+          baseTax = 20000 + (income - 800000) * 0.10;
+        } else if (income <= 1600000) {
+          baseTax = 60000 + (income - 1200000) * 0.15;
+        } else if (income <= 2000000) {
+          baseTax = 120000 + (income - 1600000) * 0.20;
+        } else if (income <= 2400000) {
+          baseTax = 200000 + (income - 2000000) * 0.25;
+        } else {
+          baseTax = 300000 + (income - 2400000) * 0.30;
+        }
 
-    document.getElementById("rebate").textContent =
-        formatINR(rebate);
+        // Rebate up to 12,00,000
+        if (income <= 1200000) {
+          baseTax = 0;
+        }
+      }
 
-    document.getElementById("afterRebate").textContent =
-        formatINR(afterRebate);
+      // Surcharge calculation
+      let surchargeRate = 0;
+      if (income > 5000000 && income <= 10000000) surchargeRate = 0.10;
+      else if (income > 10000000 && income <= 20000000) surchargeRate = 0.15;
+      else if (income > 20000000) surchargeRate = 0.25;
 
-    document.getElementById("cess").textContent =
-        formatINR(cess);
+      const surcharge = baseTax * surchargeRate;
+      const cess = (baseTax + surcharge) * 0.04;
+      const total = baseTax + surcharge + cess;
 
-    document.getElementById("totalTax").textContent =
-        formatINR(total);
+      return { baseTax, surcharge, cess, total };
+    }
 
-    document.getElementById("results").style.display = "block";
-}
+    // Form Submit
+    taxForm.addEventListener('submit', (e) => {
+      e.preventDefault();
 
-function resetCalculator() {
+      const yearValid = taxYear.value !== '';
+      const payerValid = taxPayer.value !== '';
+      const incomeVal = parseFloat(netIncome.value);
+      const incomeValid = !isNaN(incomeVal) && incomeVal >= 0 && netIncome.value.trim() !== '';
 
-    document.getElementById("regime").value = "new";
-    document.getElementById("income").value = "";
-    document.getElementById("error").textContent = "";
+      setError(taxYear, taxYearError, !yearValid);
+      setError(taxPayer, taxPayerError, !payerValid);
+      setError(netIncome, netIncomeError, !incomeValid);
 
-    document.getElementById("results").style.display = "none";
-}
+      if (!yearValid || !payerValid || !incomeValid) return;
 
-</script>
+      const { baseTax, surcharge, cess, total } = calculateTax(incomeVal, taxPayer.value);
 
+      incomeTaxVal.textContent = formatNumber(baseTax);
+      surchargeVal.textContent = formatNumber(surcharge);
+      cessVal.textContent = formatNumber(cess);
+      totalTaxVal.textContent = formatNumber(total);
+    });
+
+    // Reset Form
+    resetBtn.addEventListener('click', () => {
+      taxForm.reset();
+      setError(taxYear, taxYearError, false);
+      setError(taxPayer, taxPayerError, false);
+      setError(netIncome, netIncomeError, false);
+
+      incomeTaxVal.textContent = '0';
+      surchargeVal.textContent = '0';
+      cessVal.textContent = '0';
+      totalTaxVal.textContent = '0';
+    });
+
+    // Modal Controls
+    const modal = document.getElementById('disclaimerModal');
+    const openDisclaimer = document.getElementById('openDisclaimer');
+    const closeDisclaimer = document.getElementById('closeDisclaimer');
+    const ackDisclaimer = document.getElementById('ackDisclaimer');
+
+    openDisclaimer.addEventListener('click', () => modal.classList.add('open'));
+    closeDisclaimer.addEventListener('click', () => modal.classList.remove('open'));
+    ackDisclaimer.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+  </script>
 </body>
 </html>
